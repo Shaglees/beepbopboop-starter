@@ -1,0 +1,12 @@
+{
+  "owner": "0123456789abcdef0123456789abcdef",
+  "name": "Block Hop",
+  "description": "Tap to hop over the blocks. How long can you last?",
+  "build_dir": "dist",
+  "engine": "three",
+  "three_version": "0.188",
+  "controls": ["touch", "keyboard"],
+  "orientation": "any",
+  "rating": "everyone",
+  "thumbnail": "dist/cover.png"
+}

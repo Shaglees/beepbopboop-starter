@@ -1,0 +1,46 @@
+# Push to main and this builds the game, puts the build on the `release`
+# branch and submits it to beepbopboop. README.md says what you see.
+#
+# This is for a public repo, where GitHub's own runners are free. Never point
+# a public repo at a runner on your own computer.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # The starter itself is not a game to submit.
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Put the build on the release branch
+        run: bash scripts/publish-build.sh
+
+      - name: Submit to beepbopboop
+        env:
+          BEEPBOPBOOP_TOKEN: ${{ secrets.BEEPBOPBOOP_TOKEN }}
+          BEEPBOPBOOP_API: ${{ vars.BEEPBOPBOOP_API || 'https://beepbopboop.fly.dev' }}
+        run: node scripts/submit.mjs "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" release
